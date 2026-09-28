@@ -48,10 +48,10 @@ Native shape, `POST /v1/videos/generations`:
 
 | Field | Notes |
 | --- | --- |
-| `model` | `sora-2`, `sora-2-pro`, `seedance-2.5`, `seedance-2.0`, `kling-v3-motion-control`, `kling-v3-omni`, `MiniMax-H3`, `grok-imagine-video-1.5`; `sora` maps to `sora-2` |
+| `model` | `seedance-2.5`, `seedance-2.0`, `kling-v3-motion-control`, `kling-v3-omni`, `MiniMax-H3`, `grok-imagine-video-1.5` (sora was removed on 2026-09-28; check `GET /v1/models`) |
 | `prompt` | required |
 | `duration` | 4 / 8 / 12 / 16 / 20, default 4 |
-| `resolution` | `720p`; `sora-2-pro` also `1024p`, `1080p` |
+| `resolution` | `720p` works everywhere; higher tiers depend on the model |
 | `aspect_ratio` | `16:9` (default) or `9:16` — **always set this for image-to-video** |
 | `image_urls` | one public URL for image-to-video |
 
@@ -59,8 +59,11 @@ OpenAI-compatible shape, `POST /v1/videos`: `seconds` (string), `size`
 (`1280x720`, `720x1280`, `1792x1024`, `1024x1792`), `images`. An unsupported `size`
 returns `400 invalid_size`, and this path tops out at 1024p.
 
-Billing is per second: sora-2 720p $0.08/s; sora-2-pro $0.24 / $0.40 / $0.56 per second
-at 720p / 1024p / 1080p.
+Billing is per second of output; prices differ per model, see the model pages on apimaster.ai.
+
+Video is slow: `seedance-2.5` took about 15 minutes for a 4-second clip. Poll for up to
+30 minutes, retry a dropped connection instead of giving up, and when the job finishes
+without a `url` field, download `GET /v1/videos/{id}/content` with the API key.
 
 ## Behaviour that differs from the OpenAI spec
 
