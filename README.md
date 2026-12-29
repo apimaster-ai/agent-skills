@@ -1,45 +1,40 @@
-# agent-skills
+# APIMaster Agent Skills
 
-Drop-in skills that teach coding agents how to use an OpenAI-compatible LLM gateway —
-the endpoints, the two base URLs, the behaviour that differs from the spec, and the
-failure modes.
+Connect an agent to [APIMaster](https://apimaster.ai/), produce catalog photos or animate a still. Each skill includes a workflow and a concrete way to recover from an interrupted request.
 
-| Agent | What to install | Where |
+| Skill | Example request | Guide |
 | --- | --- | --- |
-| Claude Code | `claude/apimaster/` | `~/.claude/skills/apimaster/` (personal) or `.claude/skills/apimaster/` (repo) |
-| Codex / any `AGENTS.md` agent | `codex/AGENTS.md` | repo root, appended to an existing `AGENTS.md` |
+| [apimaster](skills/apimaster/SKILL.md) | “Claude Code returns 404 but my SDK works. Compare the paths without making a paid request.” | [API key setup](https://apimaster.ai/docs/en/getting-started/api-key) |
+| [apimaster-product-images](skills/apimaster-product-images/SKILL.md) | “Plan a white-background shot for each SKU. Preserve the printed labels and quote the batch before generating.” | [Images API](https://apimaster.ai/docs/en/api/images) |
+| [apimaster-image-to-video](skills/apimaster-image-to-video/SKILL.md) | “Animate this cup photo for five seconds. Keep the logo still. Recover the previous job if one already exists.” | [Videos API](https://apimaster.ai/docs/en/api/videos) |
 
-## Install (Claude Code)
+## Install
+
+From a checkout, preview the available skills and choose the ones to install.
 
 ```bash
-git clone https://github.com/apimaster-ai/agent-skills
-mkdir -p ~/.claude/skills
-cp -r agent-skills/claude/apimaster ~/.claude/skills/
+npx skills add . --list
+npx skills add . --skill apimaster-product-images
 ```
 
-Then ask Claude anything like *"set up APIMaster for this project"*, *"why am I getting a
-404 from Claude Code"*, or *"add image generation to this script"* — the skill loads on its
-own from the description.
+For a manual project installation, copy the selected folder from `skills/` into `.claude/skills/` for Claude Code or `.agents/skills/` for Codex. Preserve the folder name and any included scripts and references. The previous `claude/apimaster/` directory is a compatibility copy. Install the setup skill from one location only. Existing projects using [codex/AGENTS.md](codex/AGENTS.md) can keep their project instructions.
 
-## What the skill knows
+If your client supports OAuth, the [MCP installation guide](https://apimaster.ai/mcp/setup) covers Claude, Cursor, Codex and ChatGPT. Check the connector's media capabilities before attempting reference-image workflows.
 
-- The two base URLs and which tools use which (the `/v1` trap)
-- How to verify a key before writing any config file
-- Which endpoint each model family needs
-- The measured behaviour differences: `previous_response_id` and `store` not working,
-  Claude ids failing on `/responses`, `reasoning` items preceding `message` items
-- Image/video parameters, timeouts, polling cadence
-- A symptom → cause troubleshooting table
+## Check a connection
 
-## Scripts
+Provide `APIMASTER_API_KEY` through your environment or secret manager. Never paste a key into a public issue. From the repository root, run the read-only model list check.
 
-| Script | Purpose |
-| --- | --- |
-| `scripts/setup.sh <tool>` | Verify the key, then write that tool's config |
-| `scripts/smoke.sh` | Model list + chat + image, as a pass/fail table |
+```bash
+bash skills/apimaster/scripts/smoke.sh
+```
 
-Both are plain bash with no dependencies beyond `curl` and `npx`.
+The optional `--paid` flag adds one chat and one image call. Check the [model prices](https://apimaster.ai/) first. The setup script runs the APIMaster CLI via npx and writes the selected tool's configuration. Review changes before running it.
+
+## Maintenance
+
+Edit the setup skill in `skills/apimaster/` and keep its compatibility copy in sync. Run `python3 tests/check.py` for offline checks. The fixtures use no credentials or network.
 
 ## License
 
-MIT
+[MIT](LICENSE)
