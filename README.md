@@ -10,6 +10,36 @@ Connect an agent to [APIMaster](https://apimaster.ai/), produce catalog photos o
 
 ## Install
 
+Choose one installation method. The three skills are free to install. Media generation uses a paid APIMaster account. Installing the bundle does not change your provider settings or run the setup scripts.
+
+The commands below use the public distribution fork. If you publish your own fork, replace `lisaluoyf/agent-skills` with your repository name.
+
+### Claude Code
+
+In a Claude Code session, add the public marketplace and install its plugin.
+
+```text
+/plugin marketplace add lisaluoyf/agent-skills
+/plugin install apimaster@apimaster-skills
+```
+
+### Codex
+
+Use the same marketplace in the Codex CLI.
+
+```bash
+codex plugin marketplace add lisaluoyf/agent-skills
+codex plugin add apimaster@apimaster-skills
+```
+
+### Gemini CLI
+
+```bash
+gemini extensions install https://github.com/lisaluoyf/agent-skills
+```
+
+### Individual skills
+
 From a checkout, preview the available skills and choose the ones to install.
 
 ```bash

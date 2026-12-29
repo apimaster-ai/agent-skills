@@ -17,6 +17,17 @@ def contents(folder):
 
 
 assert contents(legacy) == contents(canonical), "legacy copy differs"
+market = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
+plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
+gemini = json.loads((ROOT / "gemini-extension.json").read_text())
+entry, = market["plugins"]
+assert (ROOT / entry["source"]).resolve() == ROOT
+assert entry["name"] == plugin["name"] == gemini["name"]
+assert plugin["version"] == gemini["version"]
+assert entry["homepage"] == plugin["homepage"]
+assert {p.parent.name for p in skills.glob("*/SKILL.md")} >= {
+    "apimaster", "apimaster-product-images", "apimaster-image-to-video"
+}
 for md in [ROOT / "README.md", *skills.rglob("*.md")]:
     text = md.read_text()
     for link in re.findall(r"\]\(([^)]+)\)", text):

@@ -1,0 +1,15 @@
+{
+  "name": "apimaster-skills",
+  "owner": { "name": "APIMaster.ai", "url": "https://apimaster.ai/" },
+  "metadata": { "description": "Install APIMaster connection, product image and video skills together." },
+  "plugins": [
+    {
+      "name": "apimaster",
+      "source": "./",
+      "description": "Check API connections, plan product photography and animate still images with APIMaster.",
+      "homepage": "https://apimaster.ai/mcp/setup",
+      "license": "MIT",
+      "keywords": ["apimaster", "product-photography", "image-to-video", "mcp"]
+    }
+  ]
+}
