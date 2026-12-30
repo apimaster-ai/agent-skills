@@ -1,6 +1,6 @@
 ---
 name: apimaster
-description: Connect Claude Code, Codex or an SDK to APIMaster. Verify endpoint and model availability, troubleshoot API authentication, path and timeout errors, or help configure an APIMaster MCP client.
+description: Diagnose APIMaster authentication, endpoint, model and timeout errors across SDKs or connect an MCP client. Use the dedicated Claude Code or Codex skill for provider setup and API migration for a planned cutover.
 ---
 
 # APIMaster connection and diagnosis

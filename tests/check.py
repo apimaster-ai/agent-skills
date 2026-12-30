@@ -1,6 +1,8 @@
 """Offline package and command checks. No product key or network required."""
 import json
 import os
+import runpy
+from decimal import Decimal
 from pathlib import Path
 import re
 import subprocess
@@ -13,7 +15,7 @@ canonical = skills / "apimaster"
 
 
 def contents(folder):
-    return {p.relative_to(folder): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
+    return {p.relative_to(folder): p.read_bytes() for p in folder.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
 
 
 assert contents(legacy) == contents(canonical), "legacy copy differs"
@@ -25,9 +27,17 @@ assert (ROOT / entry["source"]).resolve() == ROOT
 assert entry["name"] == plugin["name"] == gemini["name"]
 assert plugin["version"] == gemini["version"]
 assert entry["homepage"] == plugin["homepage"]
-assert {p.parent.name for p in skills.glob("*/SKILL.md")} >= {
-    "apimaster", "apimaster-product-images", "apimaster-image-to-video"
+assert {p.parent.name for p in skills.glob("*/SKILL.md")} == {
+    "apimaster", "apimaster-product-images", "apimaster-image-to-video",
+    "apimaster-model-pricing", "apimaster-image-generation", "apimaster-image-editing",
+    "apimaster-text-to-video", "apimaster-codex", "apimaster-claude-code",
+    "apimaster-api-migration",
 }
+readme = (ROOT / "README.md").read_text()
+for folder in skills.glob("*/SKILL.md"):
+    slug = folder.parent.name
+    assert f"(skills/{slug}/SKILL.md)" in readme
+    assert folder.read_text().splitlines()[1] == "name: " + slug
 for md in [ROOT / "README.md", *skills.rglob("*.md")]:
     text = md.read_text()
     for link in re.findall(r"\]\(([^)]+)\)", text):
@@ -36,8 +46,14 @@ for md in [ROOT / "README.md", *skills.rglob("*.md")]:
     for example in re.findall(r"```json\n(.*?)\n```", text, re.S):
         body = json.loads(example)
         if body["model"] == "seedance-2.5":
-            assert body["aspect_ratio"] == "adaptive"
-            assert body["image_with_roles"][0]["role"] == "first_frame"
+            assert body["duration"] == 5
+            if md.parent.name == "apimaster-image-to-video":
+                assert body["aspect_ratio"] == "adaptive"
+                assert body["image_with_roles"][0]["role"] == "first_frame"
+            else:
+                assert md.parent.name == "apimaster-text-to-video"
+                assert body["aspect_ratio"] == "16:9"
+                assert "image_with_roles" not in body and body["prompt"]
         else:
             assert body["n"] == 1 and body["prompt"]
 
@@ -69,3 +85,37 @@ exit "$RC"
         if count:
             assert paths[0] == "https://apimaster.ai/v1/models"
 print("Compatibility, links, example payloads and four offline smoke cases passed")
+
+quote = runpy.run_path(str(skills / "apimaster-model-pricing/scripts/quote.py"))["estimates"]
+
+
+def rates(*items):
+    return dict(success=True, items=list(items))
+
+
+def media(rate, unit="image", tier="2K", **kwargs):
+    return dict(status=1, media_pricing=dict(unit=unit, billing_prices={tier: rate}), **kwargs)
+
+
+offers = rates(media(0.1), media(0.2), media(0.01, client_exclusive="other"),
+               dict(media(0.005), status=0), media(0.02, tier="1K"))
+assert quote(offers, "image", "2K", 6) == (Decimal("0.6"), Decimal("1.2"))
+assert quote(rates(media(0.15, "second", "720P")), "second", "720P", 5) == (Decimal("0.75"),) * 2
+text = rates(dict(status=1, user_price=1, actual_output_user_price=6),
+             dict(status=1, user_price=3, actual_output_user_price=2))
+assert quote(text, "tokens", inputs=1000000, outputs=1000000) == (5, 7)
+for payload, args in [
+    (offers, ("image", "4K", 1)), (offers, ("image", "2K", 0)),
+    (offers, ("second", "2K", 1)), (offers, ("tokens", None, None, 10, 20)),
+    (rates(media(None)), ("image", "2K", 2)),
+    (rates(media("bad")), ("image", "2K", 2)),
+    (rates(media(0.1, "second", "720P-input")), ("second", "720P-input", 5)),
+    (dict(success=False), ("image", "2K", 2)),
+    (text, ("tokens", None, None, -1, 2)),
+]:
+    try:
+        quote(payload, *args)
+    except ValueError:
+        continue
+    raise AssertionError(args)
+print("Ten skills, text and still video payloads, paired prices and invalid inputs passed")

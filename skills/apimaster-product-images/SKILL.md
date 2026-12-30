@@ -1,6 +1,6 @@
 ---
 name: apimaster-product-images
-description: Plan or run a batch of product photos with the APIMaster Images API. Use for SKU lists, catalog shots, reference-photo edits and recovery of interrupted product image batches.
+description: Plan or run a batch of product photos with the APIMaster Images API. Use for SKU lists, multi-product catalog shots and recovery of interrupted batches. For one supplied image without a batch, prefer the image editing workflow.
 ---
 
 # Product photos by SKU
