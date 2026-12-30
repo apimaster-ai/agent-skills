@@ -12,14 +12,14 @@ Connect an agent to [APIMaster](https://apimaster.ai/), produce catalog photos o
 
 Choose one installation method. The three skills are free to install. Media generation uses a paid APIMaster account. Installing the bundle does not change your provider settings or run the setup scripts.
 
-The commands below use the public distribution fork. If you publish your own fork, replace `lisaluoyf/agent-skills` with your repository name.
+The commands below install from the [official APIMaster repository](https://github.com/apimaster-ai/agent-skills).
 
 ### Claude Code
 
 In a Claude Code session, add the public marketplace and install its plugin.
 
 ```text
-/plugin marketplace add lisaluoyf/agent-skills
+/plugin marketplace add apimaster-ai/agent-skills
 /plugin install apimaster@apimaster-skills
 ```
 
@@ -28,23 +28,23 @@ In a Claude Code session, add the public marketplace and install its plugin.
 Use the same marketplace in the Codex CLI.
 
 ```bash
-codex plugin marketplace add lisaluoyf/agent-skills
+codex plugin marketplace add apimaster-ai/agent-skills
 codex plugin add apimaster@apimaster-skills
 ```
 
 ### Gemini CLI
 
 ```bash
-gemini extensions install https://github.com/lisaluoyf/agent-skills
+gemini extensions install https://github.com/apimaster-ai/agent-skills
 ```
 
 ### Individual skills
 
-From a checkout, preview the available skills and choose the ones to install.
+List the three skills, then install only the one you need. For example, to install the product photo workflow, run the second command.
 
 ```bash
-npx skills add . --list
-npx skills add . --skill apimaster-product-images
+npx skills add apimaster-ai/agent-skills --list
+npx skills add apimaster-ai/agent-skills --skill apimaster-product-images
 ```
 
 For a manual project installation, copy the selected folder from `skills/` into `.claude/skills/` for Claude Code or `.agents/skills/` for Codex. Preserve the folder name and any included scripts and references. The previous `claude/apimaster/` directory is a compatibility copy. Install the setup skill from one location only. Existing projects using [codex/AGENTS.md](codex/AGENTS.md) can keep their project instructions.
