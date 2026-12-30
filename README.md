@@ -12,7 +12,7 @@ Connect an agent to [APIMaster](https://apimaster.ai/), produce catalog photos o
 
 Choose one installation method. The three skills are free to install. Media generation uses a paid APIMaster account. Installing the bundle does not change your provider settings or run the setup scripts.
 
-The commands below install from the [official APIMaster repository](https://github.com/apimaster-ai/agent-skills).
+The examples below use the [official APIMaster repository](https://github.com/apimaster-ai/agent-skills). If you are installing from a fork, replace `apimaster-ai/agent-skills` with its GitHub owner and repository name in each command. To check the public distribution fork before installation, run `npx skills add lisaluoyf/agent-skills --list`. You should see all three skills in the table above.
 
 ### Claude Code
 
