@@ -12,7 +12,7 @@ and other agents stop guessing about the endpoint.
 ## Before writing code that calls the API
 
 ```bash
-npx @apimaster/cli check          # is the key good, and which source is it coming from
+npx @apimaster/cli check --skip-chat  # is the key good, and which source is it coming from
 npx @apimaster/cli models --ids   # which model ids exist today
 ```
 
@@ -28,7 +28,7 @@ Do not use a model id that did not appear in that list.
    instead of indexing `output[0]` — a `reasoning` item may come first.
 5. Read the key from the environment. If it is missing, fail with a message naming the
    variable, rather than falling back to a placeholder.
-6. Retry only on 429 and 5xx, with exponential backoff. 400/401/402 are permanent.
+6. Back off on transient read errors. Recover paid jobs by their original task or receipt before any retry. 400/401/402 are permanent.
 7. Image generation is slow: set a read timeout of at least 180 s (1k), 300 s (2k),
    600 s (4k), or use the async endpoint and poll.
 
@@ -56,5 +56,5 @@ Or run `npx @apimaster/cli use codex`.
 | 401 | Key has quotes/whitespace, or the tool reads a different env var |
 | 404 | `/v1` on the Anthropic base, or missing from the OpenAI base |
 | 400 mentioning the Images API | A chat endpoint was called with an image model |
-| 408 on image generation | Lower the resolution or switch to async |
+| 408 on image generation | Look up the original task and billing receipt before considering another generation |
 | Hangs | `HTTP_PROXY` / VPN — run `npx @apimaster/cli doctor` |

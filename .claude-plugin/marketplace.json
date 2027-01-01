@@ -1,0 +1,27 @@
+{
+  "name": "apimaster-skills",
+  "owner": {
+    "name": "APIMaster.ai",
+    "url": "https://apimaster.ai/"
+  },
+  "metadata": {
+    "description": "Ten skills for APIMaster setup, API migration, pricing, images and video."
+  },
+  "plugins": [
+    {
+      "name": "apimaster",
+      "source": "./",
+      "description": "Ten skills for APIMaster setup, API migration, pricing, images and video.",
+      "homepage": "https://apimaster.ai/mcp/setup",
+      "license": "MIT",
+      "keywords": [
+        "apimaster",
+        "image-generation",
+        "video-generation",
+        "api-migration",
+        "pricing",
+        "mcp"
+      ]
+    }
+  ]
+}
